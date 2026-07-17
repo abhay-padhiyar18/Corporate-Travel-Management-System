@@ -1,0 +1,142 @@
+<div class="sidebar py-4 px-3" [class.collapsed]="isCollapsed">
+  <div class="d-flex align-items-center justify-content-between mb-4 sidebar-header">
+    <div class="d-flex align-items-center gap-2">
+      <div class="brand-icon rounded p-2 d-flex align-items-center justify-content-center">
+        <img src="favicon.jpg?v=2" alt="TravelCorp Logo" class="w-100 h-100 object-fit-contain">
+      </div>
+      <div class="brand-text">
+        <h4 class="mb-0">TravelCorp</h4>
+        <small class="text-muted">Employee Portal</small>
+      </div>
+    </div>
+    <!-- <button type="button" class="btn btn-sm btn-outline-secondary sidebar-toggle" (click)="toggleSidebar()" aria-label="Toggle sidebar">
+      <i class="bi" [ngClass]="isCollapsed ? 'bi-chevron-right' : 'bi-chevron-left'"></i>
+    </button> -->
+  </div>
+
+  <div class="menu-section mb-4" *ngIf="authService.hasRole(['Employee'])">
+    <div class="section-label">Employee Workflow</div>
+    <ul class="nav flex-column gap-2">
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/dashboard/employee" routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }">
+          <i class="bi bi-speedometer2 me-2"></i>
+          <span class="link-label">Dashboard</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/employee/create-request" routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }">
+          <i class="bi bi-plus-circle me-2"></i>
+          <span class="link-label">New Request</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/employee/request-list" routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }">
+          <i class="bi bi-list-ul me-2"></i>
+          <span class="link-label">My Requests</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/travel-history" routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }">
+          <i class="bi bi-clock-history me-2"></i>
+          <span class="link-label">Travel History</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="menu-section mb-4" *ngIf="authService.hasRole(['Manager'])">
+    <div class="section-label">Manager</div>
+    <ul class="nav flex-column gap-2">
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/dashboard/manager" routerLinkActive="active">
+          <i class="bi bi-speedometer2 me-2"></i>
+          <span class="link-label">Dashboard</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/manager/approval-page" routerLinkActive="active">
+          <i class="bi bi-ui-checks me-2"></i>
+          <span class="link-label">Pending Approvals</span>
+        </a>
+      </li>
+      <!-- <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/manager/team-trips" routerLinkActive="active">
+          <i class="bi bi-people me-2"></i>
+          <span class="link-label">Team Trips</span>
+        </a>
+      </li> -->
+
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/employee/request-list" routerLinkActive="active">
+          <i class="bi bi-suitcase-lg me-2"></i>
+          <span class="link-label">My Trips</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="menu-section mb-4" *ngIf="authService.hasRole(['Finance'])">
+    <div class="section-label">Finance</div>
+    <ul class="nav flex-column gap-2">
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/dashboard/finance" routerLinkActive="active">
+          <i class="bi bi-speedometer2 me-2"></i>
+          <span class="link-label">Dashboard</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/finance/approval-page" routerLinkActive="active">
+          <i class="bi bi-cash-stack me-2"></i>
+          <span class="link-label">Approvals</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="menu-section mb-4" *ngIf="authService.hasRole(['Admin'])">
+    <div class="section-label">Admin</div>
+    <ul class="nav flex-column gap-2">
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/admin/dashboard" routerLinkActive="active">
+          <i class="bi bi-speedometer2 me-2"></i>
+          <span class="link-label">Dashboard</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/admin/users" routerLinkActive="active">
+          <i class="bi bi-people-fill me-2"></i>
+          <span class="link-label">Users</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/admin/travel-policies" routerLinkActive="active">
+          <i class="bi bi-shield-check me-2"></i>
+          <span class="link-label">Travel Policies</span>
+        </a>
+      </li>
+      <!-- <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/admin/trips-overview" routerLinkActive="active">
+          <i class="bi bi-map me-2"></i>
+          <span class="link-label">Trips Overview</span>
+        </a>
+      </li> -->
+      <!-- <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/admin/reports" routerLinkActive="active">
+          <i class="bi bi-bar-chart-line me-2"></i>
+          <span class="link-label">Reports</span>
+        </a>
+      </li> -->
+      <li class="nav-item">
+        <a class="nav-link text-dark rounded px-3 py-2" routerLink="/admin/settings" routerLinkActive="active">
+          <i class="bi bi-gear me-2"></i>
+          <span class="link-label">Settings</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,97 @@
+<div class="container-fluid p-0 max-w-4xl mx-auto" style="max-width: 800px;">
+      <app-back-button></app-back-button>
+      
+      <div class="d-flex align-items-center mb-4">
+        <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+          <i class="bi bi-airplane fs-4"></i>
+        </div>
+        <h3 class="mb-0 fw-bold">{{ isEditMode ? 'Edit Travel Request' : 'New Travel Request' }}</h3>
+      </div>
+      
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4 p-md-5">
+          <form [formGroup]="form">
+            <h5 class="fw-bold mb-4 text-dark border-bottom pb-2">Travel Details</h5>
+            
+            <div class="row mb-4">
+              <div class="col-md-6 mb-4 mb-md-0">
+                <div class="form-floating">
+                  <input type="text" class="form-control" id="source" formControlName="source" placeholder="City, Country"
+                         [ngClass]="{'is-invalid': isFieldInvalid('source')}">
+                  <label for="source">Source (From)</label>
+                  <div class="invalid-feedback" *ngIf="form.get('source')?.errors?.['required']">Departure location is required</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating">
+                  <input type="text" class="form-control" id="destination" formControlName="destination" placeholder="City, Country"
+                         [ngClass]="{'is-invalid': isFieldInvalid('destination')}">
+                  <label for="destination">Destination (To)</label>
+                  <div class="invalid-feedback" *ngIf="form.get('destination')?.errors?.['required']">Destination location is required</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mb-4">
+              <div class="col-md-6 mb-4 mb-md-0">
+                <div class="form-floating">
+                  <input type="date" class="form-control" id="startDate" formControlName="startDate"
+                         [ngClass]="{'is-invalid': isFieldInvalid('startDate') || form.errors?.['dateRange']}">
+                  <label for="startDate">Departure Date</label>
+                  <div class="invalid-feedback" *ngIf="form.get('startDate')?.errors?.['required']">Departure date is required</div>
+                  <div class="invalid-feedback" *ngIf="form.get('startDate')?.errors?.['pastDate']">Date cannot be in the past</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating">
+                  <input type="date" class="form-control" id="endDate" formControlName="endDate"
+                         [ngClass]="{'is-invalid': isFieldInvalid('endDate') || form.errors?.['dateRange']}">
+                  <label for="endDate">Return Date</label>
+                  <div class="invalid-feedback" *ngIf="form.get('endDate')?.errors?.['required']">Return date is required</div>
+                  <div class="invalid-feedback" *ngIf="form.get('endDate')?.errors?.['pastDate']">Date cannot be in the past</div>
+                  <div class="text-danger small mt-1" *ngIf="form.errors?.['dateRange']">Return date must be after departure date</div>
+                </div>
+              </div>
+            </div>
+
+            <h5 class="fw-bold mb-4 text-dark border-bottom pb-2 mt-5">Purpose & Budget</h5>
+
+            <div class="row mb-4">
+              <div class="col-md-12">
+                <div class="form-floating">
+                  <textarea class="form-control" id="purpose" formControlName="purpose" style="height: 100px" placeholder="Explain why this travel is necessary"
+                            [ngClass]="{'is-invalid': isFieldInvalid('purpose')}"></textarea>
+                  <label for="purpose">Purpose of Travel</label>
+                  <div class="invalid-feedback" *ngIf="form.get('purpose')?.errors?.['required']">Purpose description is required</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mb-5">
+              <div class="col-md-6">
+                <div class="form-floating mb-4 mb-md-0">
+                  <input type="number" class="form-control" id="estimatedBudget" formControlName="estimatedBudget" placeholder="0.00"
+                         [ngClass]="{'is-invalid': isFieldInvalid('estimatedBudget')}">
+                  <label for="estimatedBudget">Estimated Budget (INR)</label>
+                  <div class="invalid-feedback" *ngIf="form.get('estimatedBudget')?.errors?.['required']">Estimated budget is required</div>
+                  <div class="invalid-feedback" *ngIf="form.get('estimatedBudget')?.errors?.['min']">Estimated budget must be at least ₹1.00</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3 pt-4 border-top flex-column flex-sm-row justify-content-end">
+              <button type="button" class="btn btn-outline-secondary px-4 py-2" (click)="saveDraft()" [disabled]="isLoading">
+                <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                <span *ngIf="!isLoading"><i class="bi bi-file-earmark-text me-2"></i>Save as Draft</span>
+              </button>
+
+
+              <button type="button" class="btn btn-primary px-4 py-2 shadow-sm" (click)="submitRequest()" [disabled]="form.invalid || isLoading">
+                <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                <span *ngIf="!isLoading">{{ isEditMode ? 'Update Request' : 'Submit Request' }} <i class="bi bi-check2 ms-2"></i></span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>

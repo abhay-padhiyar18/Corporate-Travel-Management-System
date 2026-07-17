@@ -1,0 +1,365 @@
+<div class="text-center py-5 text-muted" *ngIf="isLoading">
+  Loading request details...
+</div>
+
+<div class="container-fluid p-0 request-details-page" *ngIf="!isLoading && request as request">
+  <app-back-button></app-back-button>
+
+  <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-start gap-3 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <h3 class="mb-0 fw-bold">Request Details</h3>
+        <app-status-badge [status]="request.status"></app-status-badge>
+      </div>
+      <div class="text-muted">
+        TRIP-{{ request.id || 'N/A' }} · {{ request.employeeName || 'Unknown User' }} · {{ request.source || 'N/A' }} to
+        {{ request.destination || 'N/A' }}
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-outline-primary rounded-pill px-3" *ngIf="canAddItinerary"
+        (click)="addItinerary()">
+        <i class="bi bi-calendar-plus me-1"></i> Add Itinerary
+      </button>
+      <button type="button" class="btn btn-outline-secondary rounded-pill px-3" *ngIf="canAddExpenses"
+        (click)="addExpenses()">
+        <i class="bi bi-receipt me-1"></i> Add Expenses
+      </button>
+      <button type="button" class="btn btn-success rounded-pill px-3 shadow-sm" *ngIf="canSubmitReimbursement"
+        (click)="submitReimbursement()">
+        <i class="bi bi-send-check me-1"></i> Submit Reimbursement
+      </button>
+      <div class="dropdown" [class.show]="isDropdownOpen">
+        <button class="btn btn-outline-secondary rounded-pill px-3" type="button" (click)="toggleDropdown($event)"
+          [attr.aria-expanded]="isDropdownOpen">
+          <i class="bi bi-three-dots-vertical"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" [class.show]="isDropdownOpen">
+          <li>
+            <button class="dropdown-item" type="button" (click)="downloadInvoice()" [disabled]="isDownloadingPdf">
+              <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>
+              {{ isDownloadingPdf ? 'Generating PDF...' : 'Download Invoice' }}
+            </button>
+          </li>
+          <li>
+            <button class="dropdown-item" type="button" (click)="duplicateRequest()">
+              <i class="bi bi-files me-2"></i>Duplicate
+            </button>
+          </li>
+          <li
+            *ngIf="request.status !== 'CANCELLED' && request.status !== 'COMPLETED' && request.status !== 'REIMBURSEMENT_PENDING' && request.status !== 'REIMBURSED'">
+            <button class="dropdown-item text-danger" type="button" (click)="cancelRequest()">
+              <i class="bi bi-x-circle me-2"></i>Cancel Request
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-xl-8">
+      <section class="card shadow-sm border-0 rounded-4 h-100">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+            <div>
+              <p class="text-primary fw-semibold small mb-1">Trip Summary</p>
+              <h4 class="fw-bold mb-0">{{ request.source || 'N/A' }} <i class="bi bi-arrow-right text-muted mx-1"></i>
+                {{
+                request.destination || 'N/A' }}</h4>
+            </div>
+            <span class="badge bg-light text-dark border rounded-pill">{{ request.priority || 'Normal' }}
+              priority</span>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="summary-tile">
+                <div class="text-muted small">Travel Dates</div>
+                <div class="fw-semibold">{{ request.startDate | date:'mediumDate' }}</div>
+                <div class="text-muted small">to {{ request.endDate | date:'mediumDate' }}</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="summary-tile">
+                <div class="text-muted small">Duration</div>
+                <div class="fw-semibold">{{ tripDuration }} day{{ tripDuration === 1 ? '' : 's' }}</div>
+                <div class="text-muted small">Planned itinerary</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="summary-tile">
+                <div class="text-muted small">Estimated Budget</div>
+                <div class="fw-semibold text-primary">{{ (request.estimatedBudget || 0) | currency }}</div>
+                <div class="text-muted small">Actual {{ totalExpenses | currency }}</div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="summary-tile">
+                <div class="text-muted small">Purpose</div>
+                <div class="fw-medium">{{ request.purpose || 'N/A' }}</div>
+              </div>
+            </div>
+            <div class="col-md-6" *ngIf="request.managerComment">
+              <div class="summary-tile">
+                <div class="text-muted small">Manager Comment</div>
+                <div class="fw-medium">{{ request.managerComment }}</div>
+              </div>
+            </div>
+            <div class="col-md-6" *ngIf="request.financeComment">
+              <div class="summary-tile">
+                <div class="text-muted small">Finance Comment</div>
+                <div class="fw-medium">{{ request.financeComment }}</div>
+              </div>
+            </div>
+            <div class="col-12" *ngIf="request.status === 'CANCELLED'">
+              <div class="summary-tile border-danger-subtle bg-danger-subtle">
+                <div class="text-danger small">Cancellation Reason</div>
+                <div class="fw-medium text-danger">{{ request.cancellationReason }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-xl-4">
+      <section class="card shadow-sm border-0 rounded-4 h-100">
+        <div class="card-body p-4">
+          <p class="text-primary fw-semibold small mb-1">Current Status</p>
+          <h4 class="fw-bold mb-4">{{ statusLabel(request.status) }}</h4>
+
+          <div class="status-metric mb-3">
+            <span class="text-muted">Itinerary items</span>
+            <strong>{{ itineraryItems.length }}</strong>
+          </div>
+          <div class="status-metric mb-3">
+            <span class="text-muted">Expense entries</span>
+            <strong>{{ expenses.length }}</strong>
+          </div>
+          <div class="status-metric">
+            <span class="text-muted">Budget variance</span>
+            <strong [ngClass]="budgetVariance > 0 ? 'text-danger' : 'text-success'">{{ budgetVariance | currency
+              }}</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body p-4">
+      <p class="text-primary fw-semibold small mb-1">Timeline</p>
+      <h4 class="fw-bold mb-4">Request Status Tracking</h4>
+      <app-timeline [request]="request"></app-timeline>
+    </div>
+  </section>
+
+  <section class="card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <p class="text-primary fw-semibold small mb-1">Itinerary</p>
+          <h4 class="fw-bold mb-0">Trip Plan</h4>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" *ngIf="canAddItinerary"
+          (click)="addItinerary()">
+          <i class="bi bi-calendar-plus me-1"></i> Add Itinerary
+        </button>
+      </div>
+
+      <app-itinerary-viewer [requestId]="request.id"></app-itinerary-viewer>
+    </div>
+  </section>
+
+  <div id="expenses">
+    <app-expense-manager [request]="request" [requestId]="request.id"
+      (dataChanged)="loadRequest(true)"></app-expense-manager>
+  </div>
+
+  <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+    <button class="btn btn-outline-primary px-4 py-2 shadow-sm rounded-pill" routerLink="/employee/request-list">
+      Go to Request List
+    </button>
+  </div>
+
+  <!-- Hidden Invoice PDF Template -->
+  <div id="invoiceTemplate" class="invoice-pdf-container">
+    <!-- Header -->
+    <div class="pdf-header">
+      <div class="brand">
+        <div class="d-flex align-items-center">
+          <div class="logo-icon">T</div>
+          <div>
+            <div class="brand-name">TravelCorp</div>
+            <div class="brand-sub">Corporate Travel Management</div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-meta">
+        <div class="doc-title">Trip Invoice</div>
+        <div class="doc-id">TRIP-{{ request.id }}</div>
+      </div>
+    </div>
+
+    <!-- Grid: Employee & Trip Summary -->
+    <div class="pdf-grid-2">
+      <!-- Employee Info -->
+      <div class="meta-card">
+        <div class="card-title">Employee Details</div>
+        <div class="info-row">
+          <div class="label">Name:</div>
+          <div class="val">{{ request.employeeName || 'N/A' }}</div>
+        </div>
+        <div class="info-row">
+          <div class="label">Role:</div>
+          <div class="val">{{ request.creatorRole || 'Employee' }}</div>
+        </div>
+        <div class="info-row">
+          <div class="label">Request Date:</div>
+          <div class="val">{{ request.createdAt | date:'mediumDate' }}</div>
+        </div>
+      </div>
+
+      <!-- Trip Info -->
+      <div class="meta-card">
+        <div class="card-title">Trip Information</div>
+        <div class="info-row">
+          <div class="label">Destination:</div>
+          <div class="val">{{ request.source }} to {{ request.destination }}</div>
+        </div>
+        <div class="info-row">
+          <div class="label">Dates:</div>
+          <div class="val">{{ request.startDate | date:'mediumDate' }} - {{ request.endDate | date:'mediumDate' }}</div>
+        </div>
+        <div class="info-row">
+          <div class="label">Priority:</div>
+          <div class="val">{{ request.priority || 'Normal' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section: Trip Purpose -->
+    <div class="pdf-section">
+      <div class="section-title">Trip Purpose</div>
+      <p style="font-size: 13px; margin: 0; color: #4b5563; padding: 0 8px;">{{ request.purpose || 'N/A' }}</p>
+    </div>
+
+    <!-- Section: Itinerary Schedule -->
+    <div class="pdf-section" *ngIf="itineraryItems && itineraryItems.length > 0">
+      <div class="section-title">Itinerary Schedule</div>
+      <table class="pdf-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Route / Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of itineraryItems">
+            <td style="white-space: nowrap;">{{ item.date | date:'mediumDate' }}</td>
+            <td>
+              <span class="pdf-badge badge-draft">{{ item.mode }}</span>
+            </td>
+            <td>
+              <div style="font-weight: 600;">{{ item.source }} to {{ item.destination }}</div>
+              <div *ngIf="item.activity" style="font-size: 11px; color: #6b7280; margin-top: 2px;">Activity: {{
+                item.activity }}</div>
+              <div *ngIf="item.hotelName" style="font-size: 11px; color: #6b7280; margin-top: 2px;">Hotel: {{
+                item.hotelName }} (Check-in: {{ item.checkIn | date:'shortTime' }} · Check-out: {{ item.checkOut |
+                date:'shortTime' }})</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section: Expense Ledger -->
+    <div class="pdf-section" *ngIf="expenses && expenses.length > 0">
+      <div class="section-title">Expense Breakdown</div>
+      <table class="pdf-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th style="text-align: right;">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let exp of expenses">
+            <td style="white-space: nowrap;">{{ exp.date | date:'mediumDate' }}</td>
+            <td>
+              <span class="pdf-badge badge-draft">{{ exp.type }}</span>
+            </td>
+            <td>{{ exp.notes || 'No description' }}</td>
+            <td style="text-align: right; font-weight: 600;">{{ exp.amount | currency }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Financial Summary & Approval Log -->
+    <div class="pdf-grid-2" style="margin-top: 30px;">
+      <!-- Approvals -->
+      <div class="meta-card">
+        <div class="card-title">Status & Approvals</div>
+        <div class="info-row">
+          <div class="label">Current Status:</div>
+          <div class="val">
+            <span class="pdf-badge" [ngClass]="{
+              'badge-approved': request.status === 'APPROVED',
+              'badge-pending': request.status.startsWith('PENDING'),
+              'badge-rejected': request.status === 'REJECTED' || request.status === 'REIMBURSEMENT_REJECTED',
+              'badge-reimbursed': request.status === 'REIMBURSED',
+              'badge-completed': request.status === 'COMPLETED',
+              'badge-cancelled': request.status === 'CANCELLED',
+              'badge-draft': request.status === 'DRAFT'
+            }">{{ statusLabel(request.status) }}</span>
+          </div>
+        </div>
+        <div class="info-row" *ngIf="request.managerComment">
+          <div class="label">Manager Note:</div>
+          <div class="val" style="font-weight: normal; font-style: italic; color: #4b5563;">{{ request.managerComment }}
+          </div>
+        </div>
+        <div class="info-row" *ngIf="request.financeComment">
+          <div class="label">Finance Note:</div>
+          <div class="val" style="font-weight: normal; font-style: italic; color: #4b5563;">{{ request.financeComment }}
+          </div>
+        </div>
+        <div class="info-row" *ngIf="request.cancellationReason">
+          <div class="label">Cancel Reason:</div>
+          <div class="val" style="font-weight: normal; color: #991b1b;">{{ request.cancellationReason }}</div>
+        </div>
+      </div>
+
+      <!-- Financials -->
+      <div class="meta-card" style="background-color: #f0fdf4; border-color: #dcfce7;">
+        <div class="card-title" style="color: #166534; border-bottom-color: #bbf7d0;">Financial Summary</div>
+        <div class="info-row">
+          <div class="label" style="color: #166534;">Est. Budget:</div>
+          <div class="val" style="color: #14532d;">{{ request.estimatedBudget | currency }}</div>
+        </div>
+        <div class="info-row" *ngIf="expenses && expenses.length > 0">
+          <div class="label" style="color: #166534;">Total Actual:</div>
+          <div class="val" style="color: #14532d;">{{ totalExpenses | currency }}</div>
+        </div>
+        <div class="info-row" *ngIf="expenses && expenses.length > 0"
+          style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #bbf7d0;">
+          <div class="label" style="font-weight: 700; color: #166534;">Variance:</div>
+          <div class="val" [ngClass]="budgetVariance > 0 ? 'text-danger' : 'text-success'" style="font-weight: 700;">
+            {{ budgetVariance | currency }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="pdf-footer">
+      Generated automatically by TravelCorp Management System. For internal company use only.
+    </div>
+  </div>
+</div>

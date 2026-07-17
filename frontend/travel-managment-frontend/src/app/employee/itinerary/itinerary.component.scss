@@ -1,0 +1,271 @@
+.itinerary-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-bottom: 2rem;
+}
+
+.page-card {
+  margin-bottom: 1.5rem;
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.section-kicker {
+  margin: 0 0 0.25rem;
+  color: #6c757d;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.section-title {
+  margin: 0;
+  color: #1f2937;
+  font-weight: 700;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.summary-item {
+  min-height: 86px;
+  padding: 1rem;
+  border: 1px solid #edf0f4;
+  border-radius: 1rem;
+  background: #f8fafc;
+}
+
+.summary-item span {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #6c757d;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.summary-item strong {
+  color: #111827;
+}
+
+.itinerary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.itinerary-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #edf0f4;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+}
+
+.mode-icon {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: #0d6efd;
+  background: rgba(13, 110, 253, 0.1);
+  font-size: 1.2rem;
+}
+
+.itinerary-card-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.travel-mode {
+  color: #6c757d;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.itinerary-card h5 {
+  margin: 0.1rem 0 0.85rem;
+  color: #111827;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  color: #4b5563;
+  font-size: 0.92rem;
+}
+
+.detail-row i {
+  color: #0d6efd;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.expense-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.total-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #edf0f4;
+  border-radius: 999px;
+  background: #f8fafc;
+}
+
+.total-pill span {
+  color: #6c757d;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.total-pill strong {
+  color: #198754;
+}
+
+.expense-table thead th {
+  color: #6c757d;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom-color: #edf0f4;
+}
+
+.expense-table tbody td {
+  padding: 1rem 0.75rem;
+}
+
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  color: #334155;
+  background: #f1f5f9;
+  font-weight: 600;
+}
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  padding: 2.25rem 1rem;
+  border: 1px dashed #d7dce2;
+  border-radius: 1rem;
+  color: #6c757d;
+  background: #fbfcfe;
+  text-align: center;
+}
+
+.empty-state i {
+  margin-bottom: 0.6rem;
+  color: #9aa4b2;
+  font-size: 1.75rem;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.page-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.modal-backdrop-custom {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.modal-card {
+  width: min(680px, 100%);
+  max-height: min(760px, calc(100vh - 2rem));
+  overflow: auto;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+}
+
+.modal-header-clean {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.modal-header-clean h5 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.modal-footer-clean {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid #edf0f4;
+}
+
+@media (max-width: 992px) {
+  .summary-grid,
+  .itinerary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .section-heading,
+  .expense-actions,
+  .page-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .summary-grid,
+  .itinerary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .itinerary-card {
+    flex-direction: column;
+  }
+}

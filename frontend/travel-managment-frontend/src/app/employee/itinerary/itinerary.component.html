@@ -1,0 +1,204 @@
+<div class="itinerary-page">
+  <app-back-button></app-back-button>
+
+  <section class="card border-0 shadow-sm rounded-4 page-card" *ngIf="request">
+    <div class="card-body">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Trip Summary</p>
+          <h3 class="section-title">TRIP-{{ request.id }}</h3>
+        </div>
+        <app-status-badge [status]="request.status"></app-status-badge>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span>Trip ID</span>
+          <strong>TRIP-{{ request.id }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Route</span>
+          <strong>{{ request.source }} <i class="bi bi-arrow-right mx-1"></i> {{ request.destination }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Dates</span>
+          <strong>{{ request.startDate | date:'mediumDate' }} - {{ request.endDate | date:'mediumDate' }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Status</span>
+          <app-status-badge [status]="request.status"></app-status-badge>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card border-0 shadow-sm rounded-4 page-card">
+    <div class="card-body">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Itinerary</p>
+          <h4 class="section-title">Travel Plan</h4>
+        </div>
+        <button type="button" class="btn btn-primary rounded-pill px-3" (click)="openItineraryForm()" [disabled]="!request || request.status !== 'APPROVED' && request.status !== 'ONGOING'">
+          <i class="bi bi-plus-lg me-1"></i> Add Itinerary
+        </button>
+      </div>
+
+      <div class="empty-state" *ngIf="itineraryEntries.length === 0">
+        <i class="bi bi-map"></i>
+        <p>No itinerary entries added yet.</p>
+      </div>
+
+      <div class="itinerary-grid" *ngIf="itineraryEntries.length > 0">
+        <article class="itinerary-card timeline-card" *ngFor="let entry of itineraryEntries; let i = index">
+          <div class="mode-icon">
+            <i class="bi" [ngClass]="modeIcon(entry.mode)"></i>
+          </div>
+          <div class="itinerary-card-body">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div>
+                <div class="travel-mode">{{ entry.mode }} <span *ngIf="entry.activity" class="text-muted ms-1">• {{ entry.activity }}</span></div>
+                <h5>{{ entry.source }} <i class="bi bi-arrow-right mx-1"></i> {{ entry.destination }}</h5>
+              </div>
+              <div class="card-actions" *ngIf="request?.status === 'APPROVED' || request?.status === 'ONGOING'">
+                <button type="button" class="btn btn-sm btn-light" title="Edit itinerary" (click)="editItinerary(entry, i)">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-light text-danger" title="Delete itinerary" (click)="deleteItinerary(i)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+            <div class="detail-row">
+              <i class="bi bi-calendar-event"></i>
+              <span>{{ entry.date | date:'medium' }}</span>
+            </div>
+            <div class="detail-row">
+              <i class="bi bi-building"></i>
+              <span>{{ entry.hotelName || entry.hotelDetails || 'No hotel added' }}</span>
+            </div>
+            <div class="detail-row" *ngIf="entry.checkIn || entry.checkOut">
+              <i class="bi bi-door-open"></i>
+              <span>{{ entry.checkIn || 'Check-in pending' }} - {{ entry.checkOut || 'Check-out pending' }}</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="d-flex justify-content-end mt-4" *ngIf="canCompleteTrip">
+        <button type="button" class="btn btn-success rounded-pill px-4" (click)="completeTrip()">
+          <i class="bi bi-flag me-1"></i> Mark Trip Completed
+        </button>
+      </div>
+    </div>
+  </section>
+
+
+  <app-expense-manager
+    *ngIf="request && requestId"
+    [request]="request"
+    [requestId]="request.id"
+    (dataChanged)="loadRequestData(request.id)">
+  </app-expense-manager>
+
+
+  <section class="card border-0 shadow-sm rounded-4 page-card" *ngIf="request">
+    <div class="card-body">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Workflow</p>
+          <h4 class="section-title">Trip Timeline</h4>
+        </div>
+      </div>
+      <app-timeline [request]="request"></app-timeline>
+    </div>
+  </section>
+
+  <div class="page-actions">
+    <button class="btn btn-outline-primary rounded-pill px-4" routerLink="/employee/request-list">Go to Request List</button>
+    <button class="btn btn-info rounded-pill px-4 text-white" *ngIf="requestId" [routerLink]="['/employee/request-details', requestId]">Track Status</button>
+  </div>
+</div>
+
+<div class="modal-backdrop-custom" *ngIf="showItineraryForm">
+  <div class="modal-card">
+    <div class="modal-header-clean">
+      <div>
+        <p class="section-kicker">Itinerary</p>
+        <h5>{{ editingItineraryIndex === null ? 'Add Itinerary' : 'Edit Itinerary' }}</h5>
+      </div>
+      <button type="button" class="btn-close" aria-label="Close" (click)="closeItineraryForm()"></button>
+    </div>
+
+    <form [formGroup]="itineraryForm" (ngSubmit)="saveItineraryEntry()">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Activity / Purpose <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="activity" placeholder="e.g. Client Meeting, Return Journey">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Travel Mode</label>
+          <select class="form-select" formControlName="mode">
+            <option value="Flight">Flight</option>
+            <option value="Train">Train</option>
+            <option value="Bus">Bus</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-control" formControlName="date" [ngClass]="{'is-invalid': itineraryForm.get('date')?.hasError('outOfBounds')}">
+          <div class="invalid-feedback" *ngIf="itineraryForm.get('date')?.hasError('outOfBounds')">
+            Date must be between {{ request?.startDate | date:'shortDate' }} and {{ request?.endDate | date:'shortDate' }}.
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Time (Optional)</label>
+          <input type="time" class="form-control" formControlName="time">
+        </div>
+        <div class="col-md-6 d-none d-md-block"></div>
+        
+        <div class="col-md-6">
+          <label class="form-label">From</label>
+          <input type="text" class="form-control" formControlName="source">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">To</label>
+          <input type="text" class="form-control" formControlName="destination">
+        </div>
+        
+        <div class="col-12 mt-4">
+          <div class="form-check form-switch p-0 d-flex align-items-center gap-2">
+            <input class="form-check-input m-0 mt-1" type="checkbox" role="switch" id="hotelToggle" formControlName="requiresHotel" style="width: 40px; height: 20px;">
+            <label class="form-check-label fw-bold mb-0" for="hotelToggle">Requires Hotel Booking</label>
+          </div>
+        </div>
+
+        <ng-container *ngIf="itineraryForm.get('requiresHotel')?.value">
+          <div class="col-12 mt-2">
+            <label class="form-label">Hotel Name</label>
+            <input type="text" class="form-control" formControlName="hotelName" placeholder="Enter hotel name">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Check-in</label>
+            <input type="date" class="form-control" formControlName="checkIn" [ngClass]="{'is-invalid': itineraryForm.hasError('hotelDatesRequired')}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Check-out</label>
+            <input type="date" class="form-control" formControlName="checkOut" [ngClass]="{'is-invalid': itineraryForm.hasError('invalidCheckOut') || itineraryForm.hasError('hotelDatesRequired')}">
+            <div class="invalid-feedback" *ngIf="itineraryForm.hasError('invalidCheckOut')">
+              Check-out date cannot be before Check-in.
+            </div>
+            <div class="invalid-feedback" *ngIf="itineraryForm.hasError('hotelDatesRequired')">
+              Both check-in and check-out dates are required.
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="modal-footer-clean">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="closeItineraryForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary rounded-pill px-4" [disabled]="itineraryForm.invalid">Save</button>
+      </div>
+    </form>
+  </div>
+</div>

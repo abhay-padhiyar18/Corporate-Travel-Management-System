@@ -1,0 +1,309 @@
+.timeline-wrapper {
+  position: relative;
+}
+
+.request-details-page {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.summary-tile {
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.status-metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.status-metric:last-child {
+  border-bottom: 0;
+}
+
+/* PDF Invoice Template Styles */
+.invoice-pdf-container {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  width: 850px;
+  background-color: #ffffff;
+  padding: 45px;
+  color: #1f2937;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  box-sizing: border-box;
+
+  .pdf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+
+    .brand {
+      .logo-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        font-size: 24px;
+        font-weight: bold;
+        border-radius: 10px;
+        margin-right: 12px;
+      }
+      
+      .brand-name {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: #111827;
+      }
+      
+      .brand-sub {
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 2px;
+      }
+    }
+
+    .doc-meta {
+      text-align: right;
+      
+      .doc-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #1e3a8a;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+      }
+      
+      .doc-id {
+        font-size: 14px;
+        font-weight: 600;
+        color: #4b5563;
+      }
+    }
+  }
+
+  .pdf-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 24px;
+  }
+
+  .meta-card {
+    background-color: #f9fafb;
+    border: 1px solid #f3f4f6;
+    border-radius: 12px;
+    padding: 18px;
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.75px;
+      color: #6b7280;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+
+    .info-row {
+      display: flex;
+      margin-bottom: 8px;
+      font-size: 13px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      .label {
+        width: 110px;
+        color: #6b7280;
+        font-weight: 500;
+      }
+
+      .val {
+        flex: 1;
+        color: #111827;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .pdf-section {
+    margin-bottom: 24px;
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.75px;
+      color: #3b82f6;
+      margin-bottom: 12px;
+      border-left: 3px solid #3b82f6;
+      padding-left: 8px;
+    }
+  }
+
+  .pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+
+    th {
+      background-color: #f3f4f6;
+      color: #374151;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    td {
+      padding: 10px 12px;
+      font-size: 12px;
+      border-bottom: 1px solid #f3f4f6;
+      color: #4b5563;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: 1px solid #e5e7eb;
+    }
+  }
+
+  .pdf-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 9999px;
+    text-transform: uppercase;
+  }
+
+  .badge-approved { background-color: #d1fae5; color: #065f46; }
+  .badge-pending { background-color: #fef3c7; color: #92400e; }
+  .badge-rejected { background-color: #fee2e2; color: #991b1b; }
+  .badge-reimbursed { background-color: #e0e7ff; color: #3730a3; }
+  .badge-completed { background-color: #ecfdf5; color: #065f46; }
+  .badge-cancelled { background-color: #f3f4f6; color: #374151; }
+  .badge-draft { background-color: #e5e7eb; color: #374151; }
+
+  .summary-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 15px;
+
+    .summary-card {
+      width: 320px;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        margin-bottom: 8px;
+
+        .label {
+          color: #6b7280;
+          font-weight: 500;
+        }
+
+        .val {
+          color: #111827;
+          font-weight: 600;
+        }
+
+        &.grand-total {
+          margin-top: 8px;
+          padding-top: 8px;
+          border-top: 1px dashed #d1d5db;
+          font-size: 14px;
+          font-weight: 700;
+
+          .label {
+            color: #111827;
+            font-weight: 700;
+          }
+
+          .val {
+            color: #3b82f6;
+          }
+        }
+      }
+    }
+  }
+
+  .pdf-footer {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 20px;
+    margin-top: 40px;
+    text-align: center;
+    font-size: 11px;
+    color: #9ca3af;
+  }
+}
+
+/* Fix dropdown alignment and padding */
+.dropdown {
+  position: relative;
+
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: auto;
+    margin-top: 8px;
+    min-width: 200px;
+    z-index: 1000;
+    display: none;
+    padding: 8px 0;
+    background-color: #ffffff;
+    border: 1px solid rgba(0,0,0,.15);
+    border-radius: 8px;
+
+    &.show {
+      display: block;
+    }
+
+    .dropdown-item {
+      padding: 8px 16px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      background: none;
+      border: none;
+      text-align: left;
+      color: #374151;
+      
+      &:hover {
+        background-color: #f3f4f6;
+        color: #111827;
+      }
+    }
+  }
+}
+
+

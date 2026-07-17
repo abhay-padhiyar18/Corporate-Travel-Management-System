@@ -1,0 +1,48 @@
+<div *ngIf="isLoading" class="text-center py-4">
+  <div class="spinner-border text-primary spinner-border-sm" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<div class="table-responsive" *ngIf="!isLoading && itineraryItems.length > 0; else noItinerary">
+  <table class="table align-middle mb-0 border rounded overflow-hidden">
+    <thead class="bg-light">
+      <tr>
+        <th class="border-0 text-muted small fw-semibold text-uppercase py-3 ps-3">Mode</th>
+        <th class="border-0 text-muted small fw-semibold text-uppercase py-3">Route</th>
+        <th class="border-0 text-muted small fw-semibold text-uppercase py-3">Date</th>
+        <th class="border-0 text-muted small fw-semibold text-uppercase py-3 pe-3">Hotel</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of itineraryItems" class="border-bottom">
+        <td class="ps-3 py-3">
+          <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-1">
+            <i class="bi me-1" [ngClass]="modeIcon(item.mode)"></i> {{ item.mode }}
+          </span>
+        </td>
+        <td class="py-3 fw-medium">
+          {{ item.source }} <i class="bi bi-arrow-right mx-1 text-muted"></i> {{ item.destination }}
+          <div class="text-muted small fw-normal mt-1" *ngIf="item.activity">{{ item.activity }}</div>
+        </td>
+        <td class="py-3 text-muted">
+          {{ item.date | date:'mediumDate' }}
+          <span *ngIf="item.time" class="d-block small"><i class="bi bi-clock me-1"></i>{{ item.time }}</span>
+        </td>
+        <td class="py-3 pe-3">
+          <div class="fw-medium">{{ item.hotelName || item.hotelDetails || 'No hotel added' }}</div>
+          <div class="text-muted small" *ngIf="item.hotelName || item.hotelDetails">
+            {{ item.checkIn || 'Check-in pending' }} - {{ item.checkOut || 'Check-out pending' }}
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-template #noItinerary>
+  <div class="text-center py-5 bg-light rounded border border-dashed" *ngIf="!isLoading">
+    <i class="bi bi-map text-muted mb-2 d-block fs-3"></i>
+    <p class="text-muted mb-0 small">No itinerary has been added for this request yet.</p>
+  </div>
+</ng-template>

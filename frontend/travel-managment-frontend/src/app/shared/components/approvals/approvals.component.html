@@ -1,0 +1,182 @@
+<div class="container-fluid p-0">
+  <app-back-button></app-back-button>
+  <div class="d-flex align-items-center mb-4">
+    <div [ngClass]="isManager ? 'bg-warning text-warning' : 'bg-success text-success'"
+      class="bg-opacity-10 rounded-circle p-3 me-3 d-flex align-items-center justify-content-center"
+      style="width: 50px; height: 50px;">
+      <i class="bi fs-4" [ngClass]="isManager ? 'bi-ui-checks' : 'bi-cash-stack'"></i>
+    </div>
+    <div>
+      <h3 class="mb-0 fw-bold">{{ isManager ? 'Pending Approvals' : 'Finance Approvals' }}</h3>
+      <div class="text-muted small">
+        {{ isManager ? 'Review employee travel requests and send approved requests to finance.' : 'Review
+        manager-approved requests and confirm the travel budget.' }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-light">
+            <tr>
+              <th *ngIf="isManager" class="px-4 py-3 border-0">
+                <input class="form-check-input" type="checkbox" *ngIf="requests.length > 0" [checked]="areAllSelected()"
+                  (click)="$event.stopPropagation()" (change)="toggleSelection(-1)">
+              </th>
+              <th class="py-3 border-0 text-muted small fw-semibold text-uppercase" [ngClass]="{'px-4': !isManager}">
+                Employee</th>
+              <th class="py-3 border-0 text-muted small fw-semibold text-uppercase">Route</th>
+              <th class="py-3 border-0 text-muted small fw-semibold text-uppercase">Dates</th>
+              <th class="py-3 border-0 text-muted small fw-semibold text-uppercase text-end">Budget</th>
+              <th class="py-3 border-0 text-muted small fw-semibold text-uppercase" *ngIf="isFinance">Manager Comment
+              </th>
+              <th class="py-3 border-0 text-muted small fw-semibold text-uppercase" *ngIf="isFinance">Status</th>
+              <th class="px-4 py-3 border-0 text-muted small fw-semibold text-uppercase text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let req of requests" class="clickable-row" tabindex="0" (click)="viewRequest(req.id)"
+              (keydown.enter)="viewRequest(req.id)" (keydown.space)="viewRequest(req.id)">
+              <td *ngIf="isManager" class="px-4 py-3">
+                <input class="form-check-input" type="checkbox" [checked]="selectedRequestIds.has(req.id)"
+                  (click)="$event.stopPropagation()" (change)="toggleSelection(req.id)">
+              </td>
+              <td class="py-3 fw-medium text-dark" [ngClass]="{'px-4': !isManager}">
+                <div class="d-flex align-items-center">
+                  <div
+                    class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-2"
+                    style="width: 32px; height: 32px;">
+                    {{req.employeeName.charAt(0)}}
+                  </div>
+                  <div>
+                    <div>{{req.employeeName}}</div>
+                    <div class="text-muted small" *ngIf="isManager">Created by {{req.creatorRole}}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 text-muted">{{req.source}} <i class="bi bi-arrow-right mx-1"></i> {{req.destination}}</td>
+              <td class="py-3 text-muted text-nowrap">{{req.startDate | date:'mediumDate'}} - {{req.endDate |
+                date:'mediumDate'}}</td>
+              <td class="py-3 text-end fw-medium" [ngClass]="{'fw-bold text-primary': isFinance}">{{req.estimatedBudget
+                | currency}}</td>
+
+              <td class="py-3 text-muted small text-truncate" style="max-width: 240px;" [title]="req.managerComment"
+                *ngIf="isFinance">
+                {{req.managerComment || 'No comment'}}
+              </td>
+              <td class="py-3" *ngIf="isFinance"><app-status-badge [status]="req.status"></app-status-badge></td>
+
+              <td class="px-4 py-3 text-end">
+                <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm"
+                  (click)="$event.stopPropagation(); openModal(req)">
+                  <i class="bi bi-eye me-1"></i> Review
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="requests.length === 0">
+              <td [attr.colspan]="isFinance ? 7 : 6" class="text-center py-5 text-muted">
+                <div class="mb-3"><i class="bi"
+                    [ngClass]="isManager ? 'bi-check-circle text-success' : 'bi-wallet2 text-muted bg-light rounded-circle p-4'"
+                    style="font-size: 3rem;"></i></div>
+                <h5 class="fw-medium text-dark">{{ isManager ? 'All caught up!' : 'No finance approvals pending' }}</h5>
+                <p class="mb-0">{{ isManager ? 'There are no pending requests to approve.' : 'Approved manager requests
+                  will appear here.' }}</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-footer bg-white border-top py-3 d-flex justify-content-between align-items-center"
+      *ngIf="isManager && requests.length > 0">
+      <div class="text-muted small">
+        <span class="fw-medium text-dark">{{selectedRequestIds.size}}</span> items selected
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-danger btn-sm rounded-pill px-3" [disabled]="!hasSelection || isLoading"
+          (click)="rejectSelected()">Reject Selected</button>
+        <button class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" [disabled]="!hasSelection || isLoading"
+          (click)="approveSelected()">Approve Selected</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="selectedRequest" class="modal fade show"
+    style="display: block; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4 shadow-lg">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title fw-bold">Review Request</h5>
+          <button type="button" class="btn-close" (click)="closeModal()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <div class="bg-light rounded-4 p-4 h-100">
+                <div class="text-muted small mb-2">Request ID</div>
+                <div class="fw-bold mb-3">TRIP-{{selectedRequest.id}}</div>
+                <div class="text-muted small">Route</div>
+                <div class="fw-medium">{{ selectedRequest.source }} <i class="bi bi-arrow-right mx-1"></i> {{
+                  selectedRequest.destination }}</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="bg-light rounded-4 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3" *ngIf="isManager">
+                  <div class="text-muted small">Priority</div>
+                  <span class="badge rounded-pill"
+                    [ngClass]="{'bg-danger': selectedRequest.priority === 'Critical', 'bg-warning text-dark': selectedRequest.priority === 'Urgent', 'bg-secondary': selectedRequest.priority === 'Normal'}">{{selectedRequest.priority}}</span>
+                </div>
+                <div class="text-muted small mb-1">Estimated Budget</div>
+                <div class="fw-bold text-primary mb-3">{{ selectedRequest.estimatedBudget | currency }}</div>
+
+                <ng-container *ngIf="isFinance">
+                  <div class="text-muted small mb-1">Manager Comment</div>
+                  <div class="fw-medium">{{ selectedRequest.managerComment || 'No comment' }}</div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4" *ngIf="isManager">
+            <div class="col-md-6">
+              <div class="text-muted small mb-1">Employee</div>
+              <div class="fw-medium">{{selectedRequest.employeeName}}</div>
+            </div>
+            <div class="col-md-6">
+              <div class="text-muted small mb-1">Dates</div>
+              <div class="fw-medium">{{selectedRequest.startDate | date:'mediumDate'}} - {{selectedRequest.endDate |
+                date:'mediumDate'}}</div>
+            </div>
+            <div class="col-12">
+              <div class="text-muted small mb-1">Purpose</div>
+              <div class="fw-medium">{{selectedRequest.purpose}}</div>
+            </div>
+          </div>
+
+          <div class="form-floating mb-3">
+            <textarea class="form-control" id="comment" [(ngModel)]="comment" style="height: 100px"
+              [placeholder]="'Leave a comment'"></textarea>
+            <label for="comment">{{ isManager ? 'Manager Comments (Optional)' : 'Finance Comments (Optional)' }}</label>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-4" (click)="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-danger rounded-pill px-4 d-flex align-items-center" (click)="reject()"
+            [disabled]="isLoading">
+            <span *ngIf="isRejecting" class="spinner-border spinner-border-sm me-2"></span>
+            Reject
+          </button>
+          <button type="button" class="btn btn-success rounded-pill px-4 d-flex align-items-center shadow-sm"
+            (click)="approve()" [disabled]="isLoading">
+            <span *ngIf="isApproving" class="spinner-border spinner-border-sm me-2"></span>
+            Approve
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

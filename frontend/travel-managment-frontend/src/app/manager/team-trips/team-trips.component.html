@@ -1,0 +1,168 @@
+<div class="container-fluid p-0">
+
+  <app-back-button></app-back-button>
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+    <div>
+
+      <h3 class="mb-1 fw-bold">Team Trips</h3>
+      <div class="text-muted small">Track upcoming, ongoing, and completed travel for your team.</div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <ul class="nav nav-pills bg-white p-1 rounded-pill shadow-sm">
+      <li class="nav-item">
+        <button class="nav-link rounded-pill px-4 fw-medium" [class.active]="statusFilter() === 'All'"
+          (click)="statusFilter.set('All')">All Trips</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link rounded-pill px-4 fw-medium" [class.active]="statusFilter() === 'Upcoming'"
+          (click)="statusFilter.set('Upcoming')">Upcoming</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link rounded-pill px-4 fw-medium" [class.active]="statusFilter() === 'Ongoing'"
+          (click)="statusFilter.set('Ongoing')">Currently Traveling</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link rounded-pill px-4 fw-medium" [class.active]="statusFilter() === 'Done'"
+          (click)="statusFilter.set('Done')">Completed</button>
+      </li>
+    </ul>
+
+    <div class="position-relative" style="max-width: 300px; width: 100%;">
+      <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+      <input class="form-control rounded-pill ps-5" type="text" placeholder="Search employee or route"
+        [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)">
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-light">
+            <tr>
+              <th class="px-4 py-3 border-0 text-muted small fw-semibold text-uppercase">Employee</th>
+              <th class="py-3 border-0 text-muted small fw-semibold text-uppercase">Route</th>
+              <th class="py-3 border-0 text-muted small fw-semibold text-uppercase">Trip Dates</th>
+              <th class="py-3 border-0 text-muted small fw-semibold text-uppercase">Status</th>
+              <th class="px-4 py-3 border-0 text-muted small fw-semibold text-uppercase text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let trip of filteredTrips()" class="clickable-row" tabindex="0" (click)="viewRequest(trip.id)"
+              (keydown.enter)="viewRequest(trip.id)" (keydown.space)="viewRequest(trip.id)">
+              <td class="px-4 py-3 fw-medium">{{ trip.employeeName }}</td>
+              <td class="py-3">{{ trip.source }} <i class="bi bi-arrow-right mx-1 text-muted"></i> {{ trip.destination
+                }}</td>
+              <td class="py-3 text-muted">{{ trip.startDate | date:'mediumDate' }} - {{ trip.endDate | date:'mediumDate'
+                }}</td>
+              <td class="py-3"><app-status-badge [status]="trip.status"></app-status-badge></td>
+              <td class="px-4 py-3 text-end">
+                <div class="d-flex justify-content-end gap-2">
+                  <button class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                    (click)="$event.stopPropagation(); viewItinerary(trip.id)">
+                    <i class="bi bi-map me-1"></i> Itinerary
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+                    (click)="$event.stopPropagation(); viewExpenseSummary(trip.id)">
+                    <i class="bi bi-receipt me-1"></i> Expenses
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filteredTrips().length === 0">
+              <td colspan="5" class="text-center py-5 text-muted">No team trips found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="selectedTrip" class="modal fade show" style="display: block; background: rgba(15, 23, 42, 0.6);"
+  tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-bottom-0">
+        <div>
+          <h5 class="modal-title fw-bold">Trip Itinerary</h5>
+          <div class="text-muted small">{{ selectedTrip.employeeName }} · {{ selectedTrip.source }} to {{
+            selectedTrip.destination }}</div>
+        </div>
+        <button type="button" class="btn-close" (click)="closeModals()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-4">
+          <app-itinerary-viewer [requestId]="selectedTrip.id"></app-itinerary-viewer>
+        </div>
+
+        <app-timeline [request]="selectedTrip"></app-timeline>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="selectedExpenseTrip" class="modal fade show" style="display: block; background: rgba(15, 23, 42, 0.6);"
+  tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-bottom-0">
+        <div>
+          <h5 class="modal-title fw-bold">Expense Summary</h5>
+          <div class="text-muted small">{{ selectedExpenseTrip.employeeName }} · TRIP-{{ selectedExpenseTrip.id }}</div>
+        </div>
+        <button type="button" class="btn-close" (click)="closeModals()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="bg-light rounded-4 p-3">
+              <div class="text-muted small">Estimated budget</div>
+              <div class="h5 mb-0">{{ selectedExpenseTrip.estimatedBudget | currency }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="bg-light rounded-4 p-3">
+              <div class="text-muted small">Actual expense</div>
+              <div class="h5 mb-0">{{ selectedExpenseTrip.totalExpense | currency }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive" *ngIf="selectedExpenseTrip.expenses.length > 0; else noExpenses">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th class="text-end">Bill</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let expense of selectedExpenseTrip.expenses">
+                <td>{{ expense.type }}</td>
+                <td>{{ expense.amount | currency }}</td>
+                <td>{{ expense.date | date:'mediumDate' }}</td>
+                <td class="text-end">
+                  <ng-container *ngIf="expense.billUrl; else noBill">
+                    <button type="button" (click)="viewBill(expense.billUrl)" class="btn btn-sm btn-outline-secondary rounded-pill me-2">View</button>
+                    <button type="button" (click)="downloadBill(expense.id)" class="btn btn-sm btn-outline-secondary rounded-pill">Download</button>
+                  </ng-container>
+                  <ng-template #noBill>
+                    <span class="text-muted small">No bill</span>
+                  </ng-template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noExpenses>
+          <div class="text-center text-muted py-4">No expenses submitted yet.</div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>

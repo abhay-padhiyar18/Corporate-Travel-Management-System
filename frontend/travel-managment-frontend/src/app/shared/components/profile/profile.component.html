@@ -1,0 +1,56 @@
+<div class="container-fluid p-0">
+  <app-back-button></app-back-button>
+  
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-transparent border-0 pt-4 pb-0 px-4 text-center">
+          <h4 class="mb-0 fw-bold">Update Profile</h4>
+        </div>
+        
+        <div class="card-body p-4">
+          <div class="text-center mb-4">
+            <div class="position-relative d-inline-block">
+              <img [src]="profileForm.get('avatar')?.value || 'https://ui-avatars.com/api/?name=User&background=random'" 
+                   alt="Avatar" class="rounded-circle object-fit-cover shadow-sm border border-3 border-white" 
+                   style="width: 120px; height: 120px; background-color: var(--secondary-color);">
+            </div>
+            <div class="mt-2 text-muted small">Role: <span class="fw-bold">{{authService.currentUser?.role}}</span></div>
+          </div>
+
+          <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+            
+            <div class="form-floating mb-3">
+              <input type="text" class="form-control" id="nameInput" formControlName="name" placeholder="John Doe"
+                     [ngClass]="{'is-invalid': isFieldInvalid('name')}">
+              <label for="nameInput">Full Name</label>
+              <div *ngIf="isFieldInvalid('name')" class="invalid-feedback">
+                Name is required.
+              </div>
+            </div>
+
+            <div class="form-floating mb-3">
+              <input type="email" class="form-control" id="emailInput" formControlName="email" placeholder="name@example.com"
+                     [ngClass]="{'is-invalid': isFieldInvalid('email')}">
+              <label for="emailInput">Email Address</label>
+              <div *ngIf="isFieldInvalid('email')" class="invalid-feedback">
+                A valid email is required.
+              </div>
+            </div>
+
+            <div class="form-floating mb-4">
+              <input type="text" class="form-control" id="avatarInput" formControlName="avatar" placeholder="https://...">
+              <label for="avatarInput">Avatar Image URL (Optional)</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill shadow-sm d-flex align-items-center justify-content-center" 
+                    [disabled]="profileForm.invalid || isLoading">
+              <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+              <i class="bi bi-check2-circle me-2" *ngIf="!isLoading"></i> Save Changes
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

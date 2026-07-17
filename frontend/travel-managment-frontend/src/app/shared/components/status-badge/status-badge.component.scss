@@ -1,0 +1,16 @@
+.badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.5em 0.85em;
+      font-weight: 500;
+      border-radius: 20px;
+    }
+    .badge-draft { background-color: #cbd5e1; color: #334155; }
+    .badge-pending { background-color: #fef3c7; color: #d97706; }
+    .badge-approved { background-color: #d1fae5; color: #059669; }
+    .badge-rejected { background-color: #fee2e2; color: #b91c1c; }
+    .badge-ongoing { background-color: #e0e7ff; color: #4338ca; }
+    .badge-completed { background-color: #ccfbf1; color: #0f766e; }
+    .badge-expense { background-color: #ffedd5; color: #c2410c; }
+    .badge-reimbursed { background-color: #dcfce7; color: #15803d; }
+    .badge-cancelled { background-color: #f3f4f6; color: #4b5563; }

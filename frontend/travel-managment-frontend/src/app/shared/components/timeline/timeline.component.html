@@ -1,0 +1,46 @@
+<div class="timeline-wrapper" *ngIf="request">
+  <div class="timeline-line"></div>
+
+  <div class="timeline-step" *ngFor="let item of computedTimeline; let last = last">
+    <div class="timeline-marker">
+      <div class="timeline-icon text-white shadow-sm" [ngClass]="{
+        'gradient-success': item.status === 'done',
+        'gradient-primary pulse-badge': item.status === 'current',
+        'gradient-secondary': item.status === 'pending',
+        'gradient-danger': item.status === 'rejected'
+      }">
+        <i class="bi" [ngClass]="{
+          'bi-check-lg': item.status === 'done',
+          'bi-gear-wide-connected spin-icon': item.status === 'current',
+          'bi-clock': item.status === 'pending',
+          'bi-x-lg': item.status === 'rejected'
+        }"></i>
+      </div>
+      <div class="timeline-dot"></div>
+    </div>
+
+    <div class="timeline-step-card shadow-sm">
+      <div class="d-flex justify-content-between align-items-start gap-3 mb-3 flex-wrap">
+        <div class="fw-semibold text-dark">{{ item.label }}</div>
+        <span class="timeline-step-badge" [ngClass]="{
+          'status-done': item.status === 'done',
+          'status-current': item.status === 'current',
+          'status-pending': item.status === 'pending',
+          'status-rejected': item.status === 'rejected'
+        }">
+          {{ item.status === 'done' ? 'Completed' : item.status === 'current' ? 'In Progress' : item.status === 'rejected' ? 'Rejected' : 'Pending' }}
+        </span>
+      </div>
+
+      <div class="timeline-step-date text-muted small mb-3" *ngIf="item.date">
+        <i class="bi bi-calendar-event me-2"></i>
+        {{ item.date | date:'mediumDate' }} · {{ item.date | date:'shortTime' }}
+      </div>
+
+      <div class="timeline-step-note" *ngIf="item.comment">
+        <i class="bi bi-chat-left-text fs-5 text-primary opacity-75 me-2"></i>
+        <span>{{ item.comment }}</span>
+      </div>
+    </div>
+  </div>
+</div>

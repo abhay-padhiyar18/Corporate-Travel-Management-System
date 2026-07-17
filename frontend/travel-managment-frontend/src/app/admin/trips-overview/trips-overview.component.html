@@ -1,0 +1,79 @@
+<div class="container-fluid py-4">
+    <app-back-button></app-back-button>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 mb-0 text-gray-800">Trips Overview</h2>
+            <p class="text-muted small">View and filter all corporate trips</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body bg-light">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small text-muted fw-bold">Search Employee</label>
+                    <input type="text" class="form-control bg-white" placeholder="Name..." [(ngModel)]="filterEmployee">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-muted fw-bold">Department</label>
+                    <select class="form-select bg-white" [(ngModel)]="filterDepartment">
+                        <option value="">All Departments</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Marketing">Marketing</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-muted fw-bold">Status</label>
+                    <select class="form-select bg-white" [(ngModel)]="filterStatus">
+                        <option value="">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-3">Trip ID</th>
+                            <th>Employee</th>
+                            <th>Department</th>
+                            <th>Destination</th>
+                            <th>Dates</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let trip of filteredTrips">
+                            <td class="ps-4 fw-bold text-primary">{{trip.id}}</td>
+                            <td>{{trip.employee}}</td>
+                            <td>{{trip.department}}</td>
+                            <td>{{trip.destination}}</td>
+                            <td>{{trip.dates}}</td>
+                            <td>
+                                <span class="badge {{getStatusBadgeClass(trip.status)}}">{{trip.status}}</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-light border" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr *ngIf="filteredTrips.length === 0">
+                            <td colspan="7" class="text-center py-4 text-muted">No trips match the filters.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

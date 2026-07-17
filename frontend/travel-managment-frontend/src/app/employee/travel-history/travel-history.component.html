@@ -1,0 +1,80 @@
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1">Travel History</h2>
+      <p class="text-muted mb-0">View completed trips, submitted expenses, and reimbursed travel records.</p>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body row g-3">
+      <div class="col-sm">
+        <h6 class="mb-1 text-muted">History trips</h6>
+        <p class="h3 mb-0 fw-bold">{{ historyRequests().length }}</p>
+      </div>
+      <div class="col-sm">
+        <h6 class="mb-1 text-muted">Completed</h6>
+        <p class="h3 mb-0 fw-bold text-success">{{ completedCount }}</p>
+      </div>
+      <div class="col-sm">
+        <h6 class="mb-1 text-muted">Reimbursement Pending</h6>
+        <p class="h3 mb-0 fw-bold text-warning">{{ reimbursementPendingCount }}</p>
+      </div>
+      <div class="col-sm">
+        <h6 class="mb-1 text-muted">Reimbursed</h6>
+        <p class="h3 mb-0 fw-bold text-info">{{ reimbursedCount }}</p>
+      </div>
+      <div class="col-sm">
+        <h6 class="mb-1 text-muted">Reimbursement Rejected</h6>
+        <p class="h3 mb-0 fw-bold text-danger">{{ rejectedCount }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="row gy-3 align-items-end mb-4">
+        <div class="col-md-6">
+          <label class="form-label mb-1">Search travel history</label>
+          <input type="text" class="form-control" placeholder="Search by route, purpose, or trip ID" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" />
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Trip</th>
+              <th>Route</th>
+              <th>Travel Dates</th>
+              <th>Final Expense</th>
+              <th>Final Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let request of visibleRequests()" class="clickable-row" tabindex="0" (click)="viewRequest(request.id)" (keydown.enter)="viewRequest(request.id)" (keydown.space)="viewRequest(request.id)">
+              <td>TRIP-{{ request.id }}</td>
+              <td>{{ request.source }} <i class="bi bi-arrow-right mx-1 text-muted"></i> {{ request.destination }}</td>
+              <td>{{ request.startDate | date:'mediumDate' }} - {{ request.endDate | date:'mediumDate' }}</td>
+              <td>{{ request.totalExpense | currency }}</td>
+              <td><app-status-badge [status]="request.status"></app-status-badge></td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary rounded-pill px-3" (click)="$event.stopPropagation(); viewRequest(request.id)">View</button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredRequests().length === 0">
+              <td colspan="6" class="text-center text-muted py-4">No completed travel history records found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="text-center pt-3 border-top mt-3" *ngIf="hasMoreRequests()">
+        <button class="btn btn-outline-primary rounded-pill px-4 shadow-sm" (click)="showMore()">
+          <i class="bi bi-chevron-down me-1"></i> Show More Trips
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

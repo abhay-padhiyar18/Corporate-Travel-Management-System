@@ -1,0 +1,88 @@
+<div class="d-flex align-items-center justify-content-center min-vh-100 bg-animated-gradient">
+      <div class="card shadow-lg p-5 glass-card fade-in-up" style="width: 100%; max-width: 420px; border-radius: 1.25rem; border: none;">
+        <div class="text-center mb-4">
+          <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex p-3 mb-3">
+            <i class="bi bi-airplane-engines text-primary" style="font-size: 2.5rem;"></i>
+          </div>
+          <h3 class="fw-bold text-dark">Welcome Back</h3>
+          <p class="text-muted small">Sign in to your Travel Management account</p>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+          <!-- Email Input -->
+          <div class="mb-3">
+            <label class="form-label text-muted fw-medium small">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-transparent border-end-0 text-muted">
+                <i class="bi bi-envelope"></i>
+              </span>
+              <input type="email" class="form-control border-start-0 ps-0" formControlName="email" placeholder="name@example.com"
+                [ngClass]="{'is-invalid': isFieldInvalid('email')}">
+            </div>
+            <div *ngIf="isFieldInvalid('email')" class="text-danger small mt-1">
+              Valid email is required.
+            </div>
+          </div>
+          
+          <!-- Password Input -->
+          <div class="mb-3">
+            <label class="form-label text-muted fw-medium small">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-transparent border-end-0 text-muted">
+                <i class="bi bi-lock"></i>
+              </span>
+              <input type="password" class="form-control border-start-0 ps-0" formControlName="password" placeholder="••••••••"
+                [ngClass]="{'is-invalid': isFieldInvalid('password')}">
+            </div>
+            <div *ngIf="isFieldInvalid('password')" class="text-danger small mt-1">
+              Password must be at least 6 characters.
+            </div>
+          </div>
+
+          <!-- Remember Me -->
+          <div class="mb-4 d-flex justify-content-between align-items-center">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="rememberMe">
+              <label class="form-check-label text-muted small" for="rememberMe">
+                Remember me
+              </label>
+            </div>
+            <a href="#" class="small text-primary text-decoration-none" (click)="$event.preventDefault()">Forgot password?</a>
+          </div>
+          
+          <!-- Error Message -->
+          <div *ngIf="errorMsg" class="alert alert-danger py-2 px-3 small rounded-3 d-flex align-items-center">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{errorMsg}}
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn btn-primary btn-premium btn-lg w-100 mt-2 shadow-sm d-flex justify-content-center align-items-center" [disabled]="loginForm.invalid || isLoading">
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            {{ isLoading ? 'Signing in...' : 'Sign In' }}
+          </button>
+        </form>
+
+        
+<!-- 
+        <div class="mt-4 pt-3 border-top text-center">
+          <div class="text-muted small fw-medium mb-3">Demo Quick Login</div>
+          <div class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" (click)="fillDemoAccount('employee')">
+              <i class="bi bi-person me-1"></i> Employee
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" (click)="fillDemoAccount('manager')">
+              <i class="bi bi-person-badge me-1"></i> Manager
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" (click)="fillDemoAccount('finance')">
+              <i class="bi bi-wallet2 me-1"></i> Finance
+            </button>
+
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" (click)="fillDemoAccount('admin')">
+              <i class="bi bi-wallet2 me-1"></i> Admin
+            </button>
+          </div>
+        </div> -->
+
+
+      </div>
+    </div>

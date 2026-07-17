@@ -1,0 +1,88 @@
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h4 mb-0 text-gray-800">Admin Dashboard</h2>
+        <div class="h4 mb-0 text-muted small">Welcome back</div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4 fade-in-up delay-100">
+        <div class="col-md-3" *ngFor="let stat of stats">
+            <div class="card border-0 shadow-sm h-100 glass-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-{{stat.color}} bg-opacity-10 p-3 me-3">
+                            <i class="bi {{stat.icon}} text-{{stat.color}} fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small fw-bold">{{stat.label}}</div>
+                            <div class="h3 mb-0">{{stat.value}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 fade-in-up delay-200">
+        <!-- User Management Quick Access -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm glass-card">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">Recently Created Users</h5>
+                    <button class="btn btn-sm btn-outline-primary" routerLink="/admin/users">Manage Users</button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item py-3" *ngFor="let user of recentUsers">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div
+                                        class="avatar-sm rounded-circle bg-primary bg-opacity-10 text-primary me-3 d-flex align-items-center justify-content-center fw-bold"
+                                        style="width: 40px; height: 40px;">
+                                        {{(user.fullName || user.name || '').charAt(0)}}
+                                    </div>
+                                    <div>
+                                        <p class="mb-0 fw-bold text-dark">{{user.fullName || user.name}}</p>
+                                        <small class="text-muted">{{user.email}} • <span class="badge bg-light text-dark border">{{user.role}}</span></small>
+                                    </div>
+                                </div>
+                                <small class="text-muted">{{user.createdAt | date:'mediumDate'}}</small>
+                            </div>
+                        </div>
+                        <div class="py-4 text-center text-muted" *ngIf="recentUsers.length === 0">
+                            No recent users found.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Settings Quick Access -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4 glass-card">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-light text-start border d-flex align-items-center p-3"
+                            routerLink="/admin/users">
+                            <i class="bi bi-person-plus me-3 text-primary fs-5"></i>
+                            <span>Add New User</span>
+                        </button>
+                        <button class="btn btn-light text-start border d-flex align-items-center p-3"
+                            routerLink="/admin/travel-policies">
+                            <i class="bi bi-gear me-3 text-secondary fs-5"></i>
+                            <span>Travel Policies</span>
+                        </button>
+                        <button class="btn btn-light text-start border d-flex align-items-center p-3"
+                            routerLink="/admin/reports">
+                            <i class="bi bi-file-earmark-bar-graph me-3 text-info fs-5"></i>
+                            <span>Export Reports</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

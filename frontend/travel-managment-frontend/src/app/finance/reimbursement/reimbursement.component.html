@@ -1,0 +1,110 @@
+<div class="container-fluid p-0">
+      <div class="d-flex align-items-center mb-4">
+        <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+          <i class="bi bi-receipt fs-4"></i>
+        </div>
+        <h3 class="mb-0 fw-bold">Reimbursements</h3>
+      </div>
+
+      <div class="row g-4">
+        <!-- Reimbursement Form -->
+        <div class="col-md-4">
+          <div class="card shadow-sm border-0 rounded-4 mb-4 sticky-top" style="top: 80px; z-index: 10;">
+            <div class="card-header bg-transparent border-0 pt-4 pb-0 px-4">
+              <h5 class="mb-0 fw-bold">Add Expense</h5>
+            </div>
+            <div class="card-body p-4">
+              <form [formGroup]="form" (ngSubmit)="submitReimbursement()">
+                <div class="form-floating mb-3">
+                  <input type="number" class="form-control" id="reqId" formControlName="travelRequestId" placeholder="123"
+                         [ngClass]="{'is-invalid': isFieldInvalid('travelRequestId')}">
+                  <label for="reqId">Travel Request ID</label>
+                </div>
+                
+                <div class="form-floating mb-3">
+                  <select class="form-select" id="cat" formControlName="category">
+                    <option value="Flight">Flight</option>
+                    <option value="Hotel">Hotel</option>
+                    <option value="Meals">Meals</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <label for="cat">Category</label>
+                </div>
+                
+                <div class="form-floating mb-3">
+                  <input type="number" class="form-control" id="amt" formControlName="amount" placeholder="0.00"
+                         [ngClass]="{'is-invalid': isFieldInvalid('amount')}">
+                  <label for="amt">Amount (INR)</label>
+                </div>
+                
+                <div class="form-floating mb-4">
+                  <input type="text" class="form-control" id="proof" formControlName="proofUrl" placeholder="https://"
+                         [ngClass]="{'is-invalid': isFieldInvalid('proofUrl')}">
+                  <label for="proof">Proof of Payment (URL)</label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2 shadow-sm d-flex align-items-center justify-content-center" [disabled]="form.invalid || isLoading">
+                  <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+                  <i class="bi bi-plus-circle me-2" *ngIf="!isLoading"></i> Submit Expense
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reimbursement List -->
+        <div class="col-md-8">
+          <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-header bg-transparent border-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 fw-bold">All Expenses</h5>
+              <div class="badge bg-primary bg-opacity-10 text-primary fs-6 fw-bold px-3 py-2 rounded-pill">
+                Total: {{totalAmount | currency}}
+              </div>
+            </div>
+            <div class="card-body p-0 mt-3">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="bg-light">
+                    <tr>
+                      <th class="px-4 py-3 border-0 text-muted small fw-semibold text-uppercase">Req ID</th>
+                      <th class="py-3 border-0 text-muted small fw-semibold text-uppercase">Category</th>
+                      <th class="py-3 border-0 text-muted small fw-semibold text-uppercase">Amount</th>
+                      <th class="py-3 border-0 text-muted small fw-semibold text-uppercase">Proof</th>
+                      <th class="px-4 py-3 border-0 text-muted small fw-semibold text-uppercase text-end">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let rem of reimbursements" class="cursor-pointer">
+                      <td class="px-4 py-3 text-muted fw-medium">#TR-{{rem.travelRequestId}}</td>
+                      <td class="py-3">
+                        <div class="d-flex align-items-center">
+                          <i class="bi text-muted me-2" [ngClass]="getCategoryIcon(rem.category)"></i>
+                          {{rem.category}}
+                        </div>
+                      </td>
+                      <td class="py-3 fw-bold">{{rem.amount | currency}}</td>
+                      <td class="py-3">
+                        <a [href]="rem.proofUrl" target="_blank" class="btn btn-sm btn-light rounded-pill px-3 shadow-sm" (click)="$event.stopPropagation()">
+                          <i class="bi bi-link-45deg me-1"></i> View
+                        </a>
+                      </td>
+                      <td class="px-4 py-3 text-end">
+                        <app-status-badge [status]="rem.status"></app-status-badge>
+                      </td>
+                    </tr>
+                    <tr *ngIf="reimbursements.length === 0">
+                      <td colspan="5" class="text-center py-5 text-muted">
+                        <div class="mb-3"><i class="bi bi-receipt text-muted" style="font-size: 3rem; opacity: 0.5;"></i></div>
+                        <h5 class="fw-medium text-dark">No reimbursements found.</h5>
+                        <p class="mb-0">Submit a new expense to get started.</p>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
